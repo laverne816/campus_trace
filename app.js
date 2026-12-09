@@ -138,7 +138,7 @@ if(a==='logout'){S=0;try{localStorage.removeItem(K+'.s')}catch(e){}location.hash
 if(a==='read'){const n=D.notifs.find(x=>x.id===id);if(n&&n.user===u.id){n.read=true;save()}return}
 if(a==='readall'){D.notifs.forEach(n=>{if(n.user===u.id)n.read=true});save();render();return}
 if(a==='eye'){const i=b.parentElement.querySelector('input');i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Show':'Hide';return}
-if(a==='reseed'&&u&&u.role==='admin'){if(!confirm('Replace all data with the starter set?'))return;D=fresh();seed();D.seeded=1;S=0;save();try{localStorage.removeItem(K+'.s')}catch(x){}location.hash='login';render();return}
+if(a==='reseed'&&u&&u.role==='admin'){if(!confirm('Replace all data with the starter set?'))return;D=fresh();seed();ensureCampusCoverage();D.seeded=1;S=0;save();try{localStorage.removeItem(K+'.s')}catch(x){}location.hash='login';render();return}
 if(a==='campus'){M.campus=b.dataset.v;M.loc='';M.vb=[0,0,800,520];rr();return}
 if(a==='pin'){M.loc=M.loc===b.dataset.loc?'':b.dataset.loc;rr();return}
 if(a==='mt'){M.t=b.dataset.v;rr();return}
@@ -185,10 +185,30 @@ addEventListener('pointermove',e=>{if(!dr)return;const k=dr.vb[2]/dr.w;M.vb=[dr.
 addEventListener('pointerup',()=>dr=null);
 addEventListener('wheel',e=>{if(e.target.closest&&e.target.closest('#msvg')){e.preventDefault();zoom(e.deltaY<0?1.15:.87)}},{passive:false});
 addEventListener('storage',e=>{if(e.key!==K||!e.newValue)return;try{D=JSON.parse(e.newValue)}catch(x){return}const r=(location.hash.slice(1)||'browse').split('-')[0];if(['map','dashboard','browse','notifications'].includes(r)&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))rr()});
-const ph=(c,[a,b])=>'data:image/svg+xml;base64,'+btoa(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 480'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${a}'/><stop offset='1' stop-color='${b}'/></linearGradient></defs><rect width='640' height='480' fill='url(#g)'/><circle cx='540' cy='90' r='120' fill='#fff' fill-opacity='.07'/><circle cx='90' cy='420' r='90' fill='#D1FF42' fill-opacity='.12'/><g transform='translate(219 139) scale(4.2)' fill='none' stroke='#fff' stroke-opacity='.92' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'>${ART[c]||ART.Other}</g></svg>`);
+const itemPhoto=name=>{
+const photos={
+'Lenovo ThinkPad laptop':'photo-1496181133206-80ce9b88a853',
+'Navy backpack':'photo-1553062407-98eeb64c6a62',
+'Car keys with red lanyard':'photo-1558618666-fcd25c85cd64',
+'Student ID card':'photo-1511707171634-5f897ff02aa9',
+'CPUT student card':'photo-1511707171634-5f897ff02aa9',
+'Maritime access card':'photo-1511707171634-5f897ff02aa9',
+'Silver earbuds case':'photo-1583394838336-acd977736f90',
+'Grey hoodie':'photo-1556821840-3a63f95609a7',
+'Casio scientific calculator':'photo-1587145820266-a5951ee6f620',
+'Prescription glasses':'photo-1574258495973-f010dfbb5371',
+'Blue steel water bottle':'photo-1602143407151-7111542de6e8',
+'Sony wireless headphones':'photo-1505740420928-5e560c06d30e',
+'Brown leather wallet':'photo-1627123424574-724758594e93',
+'Green lecture notebook':'photo-1544816155-12df9643f363',
+'Free iPhone giveaway — DM me':'photo-1511707171634-5f897ff02aa9'
+};
+const id=photos[name]||'photo-1544816155-12df9643f363';
+return `https://images.unsplash.com/${id}?auto=format&fit=crop&w=960&q=80`
+};
 function seed(){const pw=h('Student#2026'),mk=(n,e)=>{let u=D.users.find(x=>x.email===e);if(!u){u={id:D.seq++,name:n,email:e,pw,role:'student'};D.users.push(u)}return u.id};
 const A=mk('Amara Okafor','student@mycput.ac.za'),B=mk('Liam Naidoo','liam@mycput.ac.za'),C=mk('Zanele Mokoena','zanele@mycput.ac.za'),now=Date.now();
-const add=p=>{const[n,c,l,d,t,o,cols,q,pv,age]=p,t0=now-age*DAY,i={id:D.seq++,ref:'CT-'+Math.random().toString(36).slice(2,8).toUpperCase(),type:t,name:n,cat:c,loc:l,desc:d,owner:o,priv:pv||'',q:q||[],status:'Reported',sample:1,photo:ph(c,cols),date:new Date(t0).toISOString().slice(0,10),created:t0,expires:t0+D.days*DAY};D.items.push(i);log(i.id,o,`${t==='found'?'Found':'Lost'} report ${i.ref} created`);return i};
+const add=p=>{const[n,c,l,d,t,o,cols,q,pv,age]=p,t0=now-age*DAY,i={id:D.seq++,ref:'CT-'+Math.random().toString(36).slice(2,8).toUpperCase(),type:t,name:n,cat:c,loc:l,desc:d,owner:o,priv:pv||'',q:q||[],status:'Reported',sample:1,photo:itemPhoto(n),date:new Date(t0).toISOString().slice(0,10),created:t0,expires:t0+D.days*DAY};D.items.push(i);log(i.id,o,`${t==='found'?'Found':'Lost'} report ${i.ref} created`);return i};
 const cl=(i,u,a,st,m,by)=>{D.claims.push({id:D.seq++,item:i.id,claimant:u,a,x:'',status:st,m:m||[],by,at:now-DAY});log(i.id,u,`Claim submitted by ${uname(u)}`)};
 const ss=(i,s,u)=>{log(i.id,u,`Status: ${i.status} → ${s}`);i.status=s};
 const I=[['Lenovo ThinkPad laptop','Electronics','Bellville · Engineering Building','Black 14-inch laptop left on a desk after the evening lab.','found',B,['#0251B0','#04265A'],['What sticker is on the lid?','Which accessory was plugged in?'],'Cracked corner on the lid.',3],
@@ -205,11 +225,26 @@ const I=[['Lenovo ThinkPad laptop','Electronics','Bellville · Engineering Build
 ['Green lecture notebook','Stationery','Mowbray · Lecture Theatres','A5 notebook with diagrams, lost after Physics 201.','lost',A,['#3E8A5A','#0A3A7A'],0,0,3],
 ['Free iPhone giveaway — DM me','Other','District Six · Student Centre','Suspicious listing flagged by students.','found',B,['#5C6F8C','#0A1F44'],['Reply?'],'',1]];
 const it=I.map(add);
-ss(it[0],'Claim Pending',A);cl(it[0],A,['A lime rocket sticker','A USB-C hub and a mouse dongle'],'pending');notify(B,'New claim on “Lenovo ThinkPad laptop”. Review the answers.','item-'+it[0].id);
+ss(it[0],'Claim Pending',A);cl(it[0],A,['An orange rocket sticker','A USB-C hub and a mouse dongle'],'pending');notify(B,'New claim on “Lenovo ThinkPad laptop”. Review the answers.','item-'+it[0].id);
 ss(it[1],'Verification in Progress',A);cl(it[1],C,['A cat keychain','Earphones and a card holder'],'more',[{u:A,t:'What colour is the cat keychain?'}]);notify(A,'Zanele Mokoena submitted a claim on “Navy backpack”.','item-'+it[1].id);notify(C,'More information requested on “Navy backpack”.','item-'+it[1].id);
 ss(it[2],'Claim Approved',C);cl(it[2],B,['Red Toyota key on a red lanyard','Brass key tagged 214'],'approved',[],C);log(it[2].id,C,`Claim by ${uname(B)} approved`);notify(B,'Your claim on “Car keys with red lanyard” was approved. Arrange a safe return.','item-'+it[2].id);
 ss(it[3],'Claim Pending',A);ss(it[3],'Claim Approved',B);ss(it[3],'Returned',B);cl(it[3],A,['Amara'],'returned',[],B);log(it[3].id,B,'Return confirmed; case closed');notify(A,'Return of “Student ID card” confirmed.','item-'+it[3].id);
 ss(it[10],'Returned',B);ss(it[12],'Under Review',1);D.users.filter(x=>x.role==='admin').forEach(x=>notify(x.id,`Listing ${it[12].ref} needs review.`,'item-'+it[12].id));notify(B,'Your listing “Free iPhone giveaway” was flagged for review.','item-'+it[12].id)}
+function ensureCampusCoverage(){
+const starter=[
+['Wellington','CPUT student card','Wellington · Student Centre','Blue CPUT student card found near reception.','found','ID & Cards',['#0251B0','#F58220'],['What is the first name on the card?'],'Card handed in with student affairs.',0],
+['Granger Bay','Maritime access card','Granger Bay · Maritime Engineering Building','Maritime access card found outside the engineering lab.','found','ID & Cards',['#0251B0','#4C8DEB'],['What department is printed on the card?'],'Card belongs to a registered CPUT student.',0]
+];
+let changed=false;
+for(const [campusName,name,loc,desc,type,cat,cols,q,pv,age] of starter){
+if(D.items.some(i=>i.loc&&i.loc.startsWith(campusName+' · ')))continue;
+const owner=(D.users.find(u=>u.role==='student')||D.users[0]).id;
+const t0=Date.now()-age*DAY;
+const i={id:D.seq++,ref:'CT-'+Math.random().toString(36).slice(2,8).toUpperCase(),type,name,cat,loc,desc,owner,priv:pv||'',q:q||[],status:'Reported',sample:1,photo:itemPhoto(name),date:new Date(t0).toISOString().slice(0,10),created:t0,expires:t0+D.days*DAY};
+D.items.push(i);log(i.id,owner,`${type==='found'?'Found':'Lost'} report ${i.ref} created`);changed=true;
+}
+if(changed)save();
+}
 const gate=r=>{const L=D.items.filter(i=>i.status!=='Under Review').length,R=D.items.filter(i=>i.status==='Returned').length,F=D.items.filter(i=>i.type==='found'&&i.status!=='Returned').length,reg=r==='register',fl=(n,t,p,ph2,x)=>`<div class="fld">${ic(p,18)}<input name="${n}" type="${t}" placeholder="${ph2}" required ${x||''}>${t==='password'?'<button type="button" class="eye" data-a="eye">Show</button>':''}</div>`;
 return `<div class="gate"><section class="gl"><div class="orb"><i class="rg r1"></i><i class="rg r2"></i><i class="rg r3"></i><i class="sweep"></i><i class="sat"></i><i class="core"></i></div><div class="hud">● SECURE ACCESS TERMINAL</div><h1>Lost it.<br><span class="glow">Trace it back.</span></h1><p class="mu" style="max-width:380px">Photo-first lost &amp; found with human-verified claims and a traceable return trail.</p><div class="gstats"><div><b>${L}</b>signals</div><div><b>${F}</b>awaiting owners</div><div><b>${R}</b>returned</div></div></section>
 <section><div class="ac"><div class="ai"><div class="tabs ${reg?'r':''}"><i></i><a href="#login" class="${reg?'':'on'}">Sign in</a><a href="#register" class="${reg?'on':''}">Register</a></div><form data-f="${r}">${reg?`<label>Full name</label>${fl('name','text','<circle cx="24" cy="15" r="8"/><path d="M8 42c2-10 30-10 32 0"/>','Your name','maxlength="60"')}`:''}<label>CPUT email</label>${fl('email','email','<rect x="6" y="11" width="36" height="26" rx="4"/><path d="M6 15l18 13 18-13"/>','you@mycput.ac.za')}<label>Password</label>${fl('pw','password','<rect x="9" y="21" width="30" height="21" rx="4"/><path d="M16 21v-6a8 8 0 0116 0v6"/>',reg?'8+ characters':'Your password',reg?'minlength="8" data-m="1"':'')}${reg?'<div class="meter" id="meter" data-s="0"><i></i><i></i><i></i><i></i></div>':''}<p><button class="btn" style="width:100%;padding:13px">${reg?'Create account':'Sign in'} →</button></p></form>
@@ -236,4 +271,8 @@ CH.busy=0}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;if(c==='tog')chToggle();else if(c==='x')chToggle(false);else if(c==='clr'){if(CH.ctl)CH.ctl.abort();CH.msgs=[];CH.busy=0;$('#cmsgs').innerHTML='';chHello()}else if(c==='q')ask(b.textContent)});
 $('#cform').addEventListener('submit',e=>{e.preventDefault();const i=$('#cin'),v=i.value;i.value='';ask(v)});
 if(!D.seeded){seed();D.seeded=1;save()}
+ensureCampusCoverage();
+let photosUpdated=false;
+D.items.forEach(i=>{if(i.sample&&i.photo&&i.photo.startsWith('data:image/svg+xml;base64,')){i.photo=itemPhoto(i.name);photosUpdated=true}});
+if(photosUpdated)save();
 render();cu();
